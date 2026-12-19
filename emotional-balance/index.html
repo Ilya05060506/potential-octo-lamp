@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#5b8a72">
+<title>Ассистент эмоционального баланса</title>
+<meta name="description" content="Мини-приложение для самонаблюдения: тесты, дневник эмоций, техники самопомощи и образовательная библиотека. Не заменяет консультацию специалиста.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🌿</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="app">
+  <!-- Верхняя панель -->
+  <header id="topbar" class="topbar">
+    <button id="backBtn" class="icon-btn hidden" aria-label="Назад">←</button>
+    <div class="topbar-title" id="topbarTitle">Ассистент эмоционального баланса</div>
+    <button id="favBtn" class="icon-btn" aria-label="Избранное">★</button>
+    <button id="settingsBtn" class="icon-btn" aria-label="Настройки">⚙️</button>
+  </header>
+
+  <!-- Экраны -->
+  <main id="screens">
+
+    <!-- ГЛАВНАЯ -->
+    <section class="screen active" id="screen-home" data-title="Ассистент эмоционального баланса">
+      <div class="hero card">
+        <div class="hero-emoji">🌿</div>
+        <h1 id="greeting">Здравствуйте</h1>
+        <p class="muted">Это пространство для бережного самонаблюдения: тесты, дневник эмоций, техники самопомощи и понятные статьи о стрессе, тревоге и восстановлении.</p>
+        <p class="disclaimer-mini">Приложение не ставит диагнозы и не заменяет консультацию специалиста.</p>
+      </div>
+
+      <div class="card mood-card">
+        <h2>Как ты себя чувствуешь?</h2>
+        <div class="mood-row" id="moodRow"></div>
+        <button class="btn btn-primary btn-block" data-nav="diary">Записать в дневник →</button>
+        <button class="btn btn-ghost btn-block" data-nav="diary-entries">Просмотреть уже записанные данные в дневнике</button>
+      </div>
+
+      <div class="grid-2">
+        <button class="card quick-card" data-nav="pss10">
+          <div class="qc-emoji">📋</div>
+          <div class="qc-title">Тест на стресс</div>
+          <div class="qc-sub">PSS-10 · 10 вопросов</div>
+        </button>
+        <button class="card quick-card" data-nav="exercises">
+          <div class="qc-emoji">🧘</div>
+          <div class="qc-title">Упражнения</div>
+          <div class="qc-sub">Дыхание, заземление, STOP</div>
+        </button>
+      </div>
+
+      <div class="card" id="lastResultCard">
+        <h2>Последний результат PSS-10</h2>
+        <div id="lastResultBody" class="muted">Вы ещё не проходили тест.</div>
+        <button class="btn btn-ghost btn-block" data-nav="pss10">Пройти тест</button>
+      </div>
+
+      <div class="card">
+        <h2>Изучить своё состояние</h2>
+        <p class="muted">Статьи о стрессе, тревоге, панических атаках, ПТСР и выгорании — простым языком.</p>
+        <button class="btn btn-ghost btn-block" data-nav="library">Открыть библиотеку →</button>
+      </div>
+
+      <div class="grid-2">
+        <button class="card quick-card" data-nav="lifestyle">
+          <div class="qc-emoji">🌱</div>
+          <div class="qc-title">Образ жизни</div>
+          <div class="qc-sub">Сон, питание, кофеин, границы</div>
+        </button>
+        <button class="card quick-card" data-nav="plan7">
+          <div class="qc-emoji">🗓️</div>
+          <div class="qc-title">План на 7 дней</div>
+          <div class="qc-sub">Мягкое восстановление шаг за шагом</div>
+        </button>
+      </div>
+
+      <div class="card tip-card">
+        <div class="tip-label">💡 Совет дня</div>
+        <p id="dailyTip"></p>
+      </div>
+
+      <div class="card">
+        <h2>Избранные упражнения</h2>
+        <div id="favExercisesHome" class="chip-list muted">Пока пусто. Отмечайте упражнения звёздочкой.</div>
+      </div>
+
+      <div class="card emergency-card">
+        <div class="emergency-title">🆘 Если вам сейчас небезопасно</div>
+        <p>При непосредственной опасности для себя или окружающих обратитесь в местную экстренную службу (112 / 103) или ближайшее отделение неотложной помощи, а также свяжитесь с человеком, которому доверяете.</p>
+        <button class="btn btn-danger btn-block" data-nav="emergency">Экстренная помощь</button>
+      </div>
+    </section>
+
+    <!-- ДИАГНОСТИКА (меню) -->
+    <section class="screen" id="screen-tests" data-title="Диагностика и тесты">
+      <div class="card">
+        <h2>Инструменты самонаблюдения</h2>
+        <p class="muted">Это образовательные инструменты, а не медицинская диагностика. Результаты не подтверждают и не исключают расстройства.</p>
+      </div>
+      <button class="card list-item" data-nav="pss10">
+        <div class="li-emoji">📋</div>
+        <div><div class="li-title">PSS-10 — воспринимаемый стресс</div><div class="li-sub">10 вопросов · последние 30 дней · ~3 минуты</div></div>
+        <div class="li-arrow">›</div>
+      </button>
+      <button class="card list-item" data-nav="anxiety">
+        <div class="li-emoji">🌊</div>
+        <div><div class="li-title">Опросник тревожности (авторский)</div><div class="li-sub">8 областей самонаблюдения · не клиническая методика</div></div>
+        <div class="li-arrow">›</div>
+      </button>
+      <button class="card list-item" data-nav="diary">
+        <div class="li-emoji">📓</div>
+        <div><div class="li-title">Дневник эмоционального состояния</div><div class="li-sub">Записи, категории эмоций, локальная статистика</div></div>
+        <div class="li-arrow">›</div>
+      </button>
+      <button class="card list-item" data-nav="tracking">
+        <div class="li-emoji">📈</div>
+        <div><div class="li-title">Отслеживание состояния</div><div class="li-sub">Графики тревоги, настроения, сна и частоты записей</div></div>
+        <div class="li-arrow">›</div>
+      </button>
+      <button class="card list-item" data-nav="history">
+        <div class="li-emoji">🗂️</div>
+        <div><div class="li-title">История результатов PSS-10</div><div class="li-sub">Все сохранённые прохождения теста</div></div>
+        <div class="li-arrow">›</div>
+      </button>
+    </section>
+
+    <!-- PSS-10 -->
+    <section class="screen" id="screen-pss10" data-title="PSS-10 · Тест на стресс">
+      <div id="pssIntro" class="card">
+        <h2>Шкала воспринимаемого стресса (PSS-10)</h2>
+        <p>Отвечайте, как часто за <b>последние 30 дней</b> вы испытывали перечисленное.</p>
+        <ul class="scale-list">
+          <li><b>0</b> — Никогда</li><li><b>1</b> — Почти никогда</li><li><b>2</b> — Иногда</li><li><b>3</b> — Довольно часто</li><li><b>4</b> — Очень часто</li>
+        </ul>
+        <p class="muted">PSS-10 — образовательный инструмент самооценки, а не диагностический тест. У него нет официальных клинических порогов. Диапазоны 0–13 / 14–26 / 27–40, используемые в приложении, — условная образовательная интерпретация, а не медицинские нормы.</p>
+        <button class="btn btn-primary btn-block" id="pssStartBtn">Начать тест</button>
+        <button class="btn btn-ghost btn-block" id="pssResumeBtn" style="display:none">Продолжить незавершённый тест</button>
+      </div>
+      <div id="pssQuiz" class="hidden">
+        <div class="progress-wrap"><div class="progress-bar" id="pssProgress"></div></div>
+        <div class="progress-text" id="pssProgressText"></div>
+        <div class="card question-card">
+          <div class="q-num" id="pssQNum"></div>
+          <h2 id="pssQText"></h2>
+          <div class="answers" id="pssAnswers"></div>
+        </div>
+        <div class="row-btns">
+          <button class="btn btn-ghost" id="pssPrevBtn">← Назад</button>
+          <button class="btn btn-ghost" id="pssCancelBtn">Отменить тест</button>
+        </div>
+      </div>
+      <div id="pssResult" class="hidden"></div>
+    </section>
+
+    <!-- Опросник тревожности -->
+    <section class="screen" id="screen-anxiety" data-title="Опросник тревожности">
+      <div id="anxIntro" class="card">
+        <h2>Опросник тревожности для самонаблюдения</h2>
+        <p>Авторский образовательный опросник. Он <b>не является клинически валидированной методикой</b> и не ставит диагноз. Его задача — помочь заметить закономерности в вашем состоянии.</p>
+        <p class="muted">8 областей · ответы от «совсем нет» до «почти каждый день» · ~4 минуты.</p>
+        <button class="btn btn-primary btn-block" id="anxStartBtn">Начать</button>
+      </div>
+      <div id="anxQuiz" class="hidden">
+        <div class="progress-wrap"><div class="progress-bar" id="anxProgress"></div></div>
+        <div class="progress-text" id="anxProgressText"></div>
+        <div class="card question-card">
+          <div class="q-num" id="anxQNum"></div>
+          <h2 id="anxQText"></h2>
+          <div class="answers" id="anxAnswers"></div>
+        </div>
+        <div class="row-btns">
+          <button class="btn btn-ghost" id="anxPrevBtn">← Назад</button>
+          <button class="btn btn-ghost" id="anxCancelBtn">Отменить</button>
+        </div>
+      </div>
+      <div id="anxResult" class="hidden"></div>
+    </section>
+
+    <!-- Дневник -->
+    <section class="screen" id="screen-diary" data-title="Дневник эмоций">
+      <div class="card">
+        <h2>Новая запись</h2>
+        <div class="field-label" id="diaryMoodLabel">Какое у меня сейчас настроение?</div>
+        <div class="mood-row" id="diaryMoodRow" role="group" aria-labelledby="diaryMoodLabel"></div>
+        <div class="field-label" id="diaryEmotionsLabel">Эмоции (можно несколько)</div>
+        <div class="chip-list" id="emotionChips" role="group" aria-labelledby="diaryEmotionsLabel"></div>
+        <label class="field-label" for="diaryAnxiety">Насколько сильная тревога от 0 до 10? <span id="anxVal">5</span></label>
+        <input type="range" min="0" max="10" value="5" id="diaryAnxiety" class="range">
+        <label class="field-label" for="diaryEvent">Что произошло перед этим?</label>
+        <textarea id="diaryEvent" rows="2" placeholder="Ситуация, событие, разговор…"></textarea>
+        <label class="field-label" for="diaryThoughts">Какие мысли появились?</label>
+        <textarea id="diaryThoughts" rows="2" placeholder="Автоматические мысли…"></textarea>
+        <label class="field-label" for="diaryBody">Что я почувствовал физически?</label>
+        <textarea id="diaryBody" rows="2" placeholder="Напряжение, сердцебиение, ком в горле…"></textarea>
+        <label class="field-label" for="diaryAction">Что я сделал в ответ?</label>
+        <textarea id="diaryAction" rows="2" placeholder="Как я отреагировал…"></textarea>
+        <label class="field-label" for="diaryHelped">Что помогло хотя бы немного?</label>
+        <textarea id="diaryHelped" rows="2" placeholder="Дыхание, прогулка, разговор…"></textarea>
+        <label class="field-label" for="diaryNeed">Что мне сейчас необходимо?</label>
+        <textarea id="diaryNeed" rows="2" placeholder="Отдых, поддержка, тишина, еда…"></textarea>
+        <label class="field-label" for="diarySleep">Сон прошлой ночью (часов, необязательно)</label>
+        <input type="number" id="diarySleep" min="0" max="14" step="0.5" placeholder="Например, 7">
+        <button class="btn btn-primary btn-block" id="diarySaveBtn">Сохранить запись</button>
+        <button class="btn btn-ghost btn-block" data-nav="diary-entries">Просмотреть уже записанные данные в дневнике</button>
+      </div>
+    </section>
+
+    <!-- Записи дневника -->
+    <section class="screen" id="screen-diary-entries" data-title="Записи дневника">
+      <div class="card">
+        <h2>Записи по датам</h2>
+        <p class="muted small">Все сохранённые записи. Они хранятся только на вашем устройстве.</p>
+        <button class="btn btn-primary btn-block" data-nav="diary">＋ Новая запись</button>
+      </div>
+      <div id="diaryList" class="diary-list"></div>
+    </section>
+
+    <!-- Отслеживание -->
+    <section class="screen" id="screen-tracking" data-title="Отслеживание состояния">
+      <div class="card">
+        <h2>Графики по вашим записям</h2>
+        <p class="muted">Графики показывают только ваши собственные данные. Они не являются медицинскими выводами.</p>
+      </div>
+      <div class="card"><h3>Уровень тревоги (0–10)</h3><canvas id="chartAnxiety" height="160"></canvas></div>
+      <div class="card"><h3>Настроение (1–5)</h3><canvas id="chartMood" height="160"></canvas></div>
+      <div class="card"><h3>Сон и самочувствие</h3><canvas id="chartSleep" height="160"></canvas><p class="muted small">Столбцы — часы сна, линия — тревога. Только если вы вносили данные о сне.</p></div>
+      <div class="card"><h3>Частота записей (последние 14 дней)</h3><canvas id="chartFreq" height="160"></canvas></div>
+      <div class="card"><h3>Сводка</h3><div id="trackingSummary" class="muted"></div></div>
+    </section>
+
+    <!-- История PSS-10 -->
+    <section class="screen" id="screen-history" data-title="История PSS-10">
+      <div class="card"><h2>История результатов</h2><div id="historyList" class="diary-list"></div></div>
+    </section>
+
+    <!-- САМОПОМОЩЬ (меню) -->
+    <section class="screen" id="screen-exercises" data-title="Самопомощь">
+      <div class="card"><h2>Упражнения и техники</h2><p class="muted">Техники помогают справляться с напряжением, но не лечат расстройства. Если состояние тяжёлое или стойкое — обратитесь к специалисту.</p></div>
+      <div id="exerciseList"></div>
+    </section>
+
+    <!-- Экран упражнения -->
+    <section class="screen" id="screen-exercise" data-title="Упражнение">
+      <div id="exerciseDetail"></div>
+    </section>
+
+    <!-- БИБЛИОТЕКА -->
+    <section class="screen" id="screen-library" data-title="Библиотека знаний">
+      <div class="card">
+        <input type="search" id="librarySearch" placeholder="Поиск по статьям…" class="search-input">
+        <div class="chip-list" id="libraryFilters"></div>
+      </div>
+      <div id="articleList"></div>
+    </section>
+
+    <!-- Статья -->
+    <section class="screen" id="screen-article" data-title="Статья">
+      <div id="articleDetail"></div>
+    </section>
+
+    <!-- ОБРАЗ ЖИЗНИ -->
+    <section class="screen" id="screen-lifestyle" data-title="Образ жизни и восстановление">
+      <div id="lifestyleList"></div>
+    </section>
+    <section class="screen" id="screen-lifestyle-article" data-title="Образ жизни">
+      <div id="lifestyleDetail"></div>
+    </section>
+
+    <!-- План 7 дней -->
+    <section class="screen" id="screen-plan7" data-title="План восстановления на 7 дней">
+      <div class="card"><h2>Практический план на 7 дней</h2><p class="muted">Это план самонаблюдения и заботы о себе, а не лечение. Отмечайте выполненные дни.</p><div class="progress-wrap"><div class="progress-bar" id="plan7Progress"></div></div></div>
+      <div id="plan7List"></div>
+    </section>
+
+    <!-- Избранное -->
+    <section class="screen" id="screen-favorites" data-title="Избранное">
+      <div class="card"><h2>Избранные статьи</h2><div id="favArticles" class="chip-list muted">Пусто</div></div>
+      <div class="card"><h2>Избранные упражнения</h2><div id="favExercises" class="chip-list muted">Пусто</div></div>
+    </section>
+
+    <!-- Экстренная помощь -->
+    <section class="screen" id="screen-emergency" data-title="Экстренная помощь">
+      <div class="card emergency-card">
+        <div class="emergency-title">🆘 Немедленная опасность</div>
+        <p><b>Если вы или кто-то рядом в непосредственной опасности</b> (мысли о самоповреждении, попытка, угроза жизни):</p>
+        <ol>
+          <li>Позвоните в экстренную службу: <b>112</b> (единый номер) или <b>103</b> (скорая помощь).</li>
+          <li>Обратитесь в ближайшее отделение неотложной помощи / приёмный покой.</li>
+          <li>Свяжитесь с человеком, которому доверяете, и не оставайтесь одни.</li>
+          <li>Уберите из доступа потенциально опасные предметы, если это возможно.</li>
+        </ol>
+        <p class="muted">В России также работает телефон доверия: <b>8-800-2000-122</b> (бесплатно, круглосуточно, для детей и взрослых). В других странах ищите местную линию кризисной поддержки.</p>
+      </div>
+      <div class="card">
+        <h2>Когда обращаться к специалисту</h2>
+        <ul>
+          <li>Симптомы сохраняются несколько недель или усиливаются.</li>
+          <li>Нарушается сон, аппетит, работоспособность.</li>
+          <li>Трудно учиться, работать, поддерживать контакты.</li>
+          <li>Постоянное избегание привычных ситуаций.</li>
+          <li>Тревога мешает повседневной деятельности.</li>
+          <li>Злоупотребление алкоголем или веществами.</li>
+          <li>Мысли о самоповреждении или самоубийстве — немедленно к специалисту / в экстренную службу.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Кто есть кто</h2>
+        <p><b>Психолог</b> — специалист с психологическим образованием; консультирует, проводит диагностику и психотерапию (в зависимости от подготовки и законодательства страны). Не назначает лекарства.</p>
+        <p><b>Психотерапевт</b> — специалист (часто врач или психолог с дополнительной подготовкой), проводящий психотерапию. В разных странах регулирование различается.</p>
+        <p><b>Психиатр</b> — врач, который диагностирует психические расстройства и может назначать медикаментозное лечение.</p>
+        <p class="muted">Регулирование профессий различается по странам — уточняйте квалификацию и лицензию специалиста.</p>
+      </div>
+    </section>
+
+    <!-- Настройки -->
+    <section class="screen" id="screen-settings" data-title="Настройки">
+      <div class="card">
+        <h2>Тема</h2>
+        <div class="chip-list" id="themeChips">
+          <button class="chip" data-theme="auto">Как в Telegram</button>
+          <button class="chip" data-theme="light">Светлая</button>
+          <button class="chip" data-theme="dark">Тёмная</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Приватность</h2>
+        <p class="muted">Записи, результаты тестов и настройки хранятся в браузере на этом устройстве. Приложение не передаёт их на свой сервер. Для работы внутри Telegram страница загружает Telegram WebApp SDK с telegram.org.</p>
+        <p class="muted small">TXT открывается на Windows, Android, iPhone и iPad. JSON — резервная копия всех данных для переноса.</p>
+        <button class="btn btn-primary btn-block" id="exportTxtBtn">Скачать все данные (TXT)</button>
+        <button class="btn btn-ghost btn-block" id="exportPreviewBtn">Показать текст для копирования</button>
+        <button class="btn btn-ghost btn-block" id="exportBtn">Скачать резервную копию (JSON)</button>
+        <button class="btn btn-danger btn-block" id="wipeBtn">Удалить все локальные данные</button>
+      </div>
+      <div class="card">
+        <h2>О приложении</h2>
+        <p class="muted">«Ассистент эмоционального баланса» — образовательное приложение для самонаблюдения. Оно не ставит диагнозы, не назначает лечение и не заменяет консультацию врача или психотерапевта.</p>
+        <p class="muted small">Источники: ВОЗ, МКБ-11, публикации по шкале PSS (Cohen et al., 1983). Материалы носят образовательный характер.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Нижняя навигация -->
+  <nav id="bottomNav" class="bottom-nav">
+    <button class="nav-btn active" data-nav="home"><span class="nav-ico">🏠</span><span>Главная</span></button>
+    <button class="nav-btn" data-nav="tests"><span class="nav-ico">📋</span><span>Тесты</span></button>
+    <button class="nav-btn" data-nav="exercises"><span class="nav-ico">🧘</span><span>Самопомощь</span></button>
+    <button class="nav-btn" data-nav="library"><span class="nav-ico">📚</span><span>Библиотека</span></button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="exportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="modal-card">
+    <h2 id="exportModalTitle">Текст для копирования</h2>
+    <p class="muted small">Если файл не скачался, скопируйте текст и сохраните его в заметки или отправьте себе.</p>
+    <textarea id="exportText" rows="12" readonly></textarea>
+    <button class="btn btn-primary btn-block" id="exportCopyBtn">Скопировать текст</button>
+    <button class="btn btn-ghost btn-block" id="exportCloseBtn">Закрыть</button>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/data-articles.js"></script>
+<script src="js/data-lifestyle.js"></script>
+<script src="js/data-exercises.js"></script>
+<script src="js/pss10.js"></script>
+<script src="js/anxiety.js"></script>
+<script src="js/diary.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/library.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
